@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🎮 معركة العناصر - لعبة إستراتيجية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0c15;
+      --card: #1a1d2e;
+      --muted: #a7b0c0;
+      --acc: #ff6b35;
+      --acc2: #3a86ff;
+      --win: #4cc9f0;
+      --lose: #f72585;
+      --draw: #f9c74f;
+      --text: #f8f9fa;
+    }
+    
+    body {
+      font-family: "Tajawal", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(0, 132, 255, 0.1) 0%, transparent 20%),
+        radial-gradient(circle at 90% 80%, rgba(0, 102, 255, 0.1) 0%, transparent 20%);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    h1, h2, h3 {
+      margin: 8px 0;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+      animation: fadeIn 0.8s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .center {
+      text-align: center;
+    }
+    
+    .row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    .btn {
+      background: var(--acc);
+      border: none;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(255, 107, 53, 0.4);
+    }
+    
+    .btn:hover::after {
+      opacity: 1;
+    }
+    
+    .btn.sec {
+      background: #2b3243;
+      box-shadow: 0 8px 24px rgba(43, 50, 67, 0.3);
+    }
+    
+    .btn.blue {
+      background: var(--acc2);
+      box-shadow: 0 8px 24px rgba(58, 134, 255, 0.3);
+    }
+    
+    .btn.ghost {
+      background: transparent;
+      border: 2px solid #3a3f52;
+      color: #cdd6e6;
+      box-shadow: none;
+    }
+    
+    .btn.ghost:hover {
+      background: rgba(58, 63, 82, 0.3);
+    }
+    
+    .btn.restart {
+      background: #6c757d;
+      box-shadow: 0 8px 24px rgba(108, 117, 125, 0.3);
+    }
+    
+    .btn.restart:hover {
+      background: #5a6268;
+      box-shadow: 0 12px 28px rgba(108, 117, 125, 0.4);
+    }
+    
+    .surface {
+      background: var(--card);
+      border: 1px solid #252b3d;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .surface:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+
+    /* لوجو أعلى يسار */
+    .logo {
+      position: fixed;
+      top: 10px;
+      left: 1750px;
+      width: 150px;
+      height: auto;
+      z-index: 9999;
+      opacity: 0.9;
+    }
+    
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #252b3d;
+    }
+    
+    /* Logo Area */
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: absolute;
+      left: 24px;
+      top: 24px;
+      z-index: 10;
+    }
+    
+    .logo-container {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--acc), var(--acc2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .logo-container::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="https://i.postimg.cc/sDZQ09ZM/ARB3.png"><rect width="60" height="60" fill="none"/></svg>');
+      background-size: cover;
+      border-radius: 12px;
+    }
+    
+    .logo-placeholder {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+    
+    .mystery-text {
+      font-size: 40px;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--acc), var(--acc2), var(--win));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    
+    /* Screens */
+    #screen-menu .option {
+      flex: 1;
+      min-width: 280px;
+    }
+    
+    /* Name form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2px solid #3a3f52;
+      background: #121625;
+      color: #fff;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--acc);
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+    }
+    
+    /* Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 16px;
+    }
+    
+    .card {
+      position: relative;
+      aspect-ratio: 5/7;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #23283b, #181c2b);
+      border: 2px solid #3a3f52;
+      cursor: pointer;
+      user-select: none;
+      perspective: 1000px;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .card:hover {
+      transform: translateY(-8px) rotate(2deg);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .card.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      transform: scale(0.95);
+    }
+    
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    
+    .face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      padding: 16px;
+    }
+    
+    .front {
+      background: linear-gradient(135deg, #2a3045, #1e2336);
+      font-size: 48px;
+    }
+    
+    .back {
+      background: linear-gradient(135deg, #1e2336, #2a3045);
+      transform: rotateY(180deg);
+      font-size: 52px;
+    }
+    
+    .tag {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #e0e6f8;
+      text-align: center;
+      font-weight: 700;
+    }
+    
+    /* Selection accents */
+    .p1-mark {
+      box-shadow: 0 0 0 4px rgba(247, 37, 133, 0.6), 0 10px 30px rgba(247, 37, 133, 0.3);
+      animation: pulseP1 1.5s infinite;
+    }
+    
+    .p2-mark {
+      box-shadow: 0 0 0 4px rgba(76, 201, 240, 0.6), 0 10px 30px rgba(76, 201, 240, 0.3);
+      animation: pulseP2 1.5s infinite;
+    }
+    
+    @keyframes pulseP1 {
+      0% { box-shadow: 0 0 0 4px rgba(247, 37, 133, 0.6), 0 10px 30px rgba(247, 37, 133, 0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(247, 37, 133, 0.3), 0 15px 40px rgba(247, 37, 133, 0.4); }
+      100% { box-shadow: 0 0 0 4px rgba(247, 37, 133, 0.6), 0 10px 30px rgba(247, 37, 133, 0.3); }
+    }
+    
+    @keyframes pulseP2 {
+      0% { box-shadow: 0 0 0 4px rgba(76, 201, 240, 0.6), 0 10px 30px rgba(76, 201, 240, 0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(76, 201, 240, 0.3), 0 15px 40px rgba(76, 201, 240, 0.4); }
+      100% { box-shadow: 0 0 0 4px rgba(76, 201, 240, 0.6), 0 10px 30px rgba(76, 201, 240, 0.3); }
+    }
+    
+    /* Boards */
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+    
+    .board h3 {
+      margin: 0 0 12px;
+      color: var(--muted);
+    }
+    
+    /* Status bar */
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #161b27;
+      border: 2px solid #252b3d;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0b0e14;
+      background: #e6edf6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .badge.red {
+      background: rgba(247, 37, 133, 0.2);
+      color: #ffb3d1;
+      border: 1px solid rgba(247, 37, 133, 0.3);
+    }
+    
+    .badge.blue {
+      background: rgba(76, 201, 240, 0.2);
+      color: #c8f0ff;
+      border: 1px solid rgba(76, 201, 240, 0.3);
+    }
+
+    /* صناديق العقوبات والجوائز */
+    .boxes-container {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin: 20px auto;
+      gap: 20px;
+    }
+    
+    .box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    #punishmentBox, #rewardBox {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      user-select: none;
+    }
+    
+    .punishment, .reward {
+      width: 80px;
+      height: 80px;
+      border-radius: 15px;
+      font-weight: 900;
+      font-size: 1.6rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+    
+    .punishment {
+      background: var(--card);
+      border: 2px solid #3a3f52;
+      color: var(--acc);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .reward {
+      background: var(--card);
+      border: 2px solid #3a3f52;
+      color: var(--acc2);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .punishment.selected, .reward.selected {
+      background: #252b3d;
+      color: #666;
+      cursor: not-allowed;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      transform: scale(0.95);
+    }
+
+    /* أزرار التحكم */
+    .controls {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .control-btn {
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 700;
+    }
+    
+    #togglePunishmentsBtn {
+      background: var(--acc);
+      color: white;
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+    }
+    
+    #toggleRewardsBtn {
+      background: var(--acc2);
+      color: white;
+      box-shadow: 0 8px 24px rgba(58, 134, 255, 0.3);
+    }
+
+    /* عدادات */
+    .counter {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      text-shadow: 0 0 5px;
+      font-weight: 700;
+    }
+    
+    #punishmentCounter {
+      color: var(--acc);
+    }
+    
+    #rewardCounter {
+      color: var(--acc2);
+    }
+
+    /* أزرار إعادة التعيين */
+    .reset-btn {
+      margin-top: 10px;
+      padding: 8px 20px;
+      font-size: 1rem;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 700;
+    }
+    
+    #resetPunishmentsBtn {
+      background: #dc3545;
+      box-shadow: 0 8px 24px rgba(220, 53, 69, 0.3);
+    }
+    
+    #resetRewardsBtn {
+      background: #6f42c1;
+      box-shadow: 0 8px 24px rgba(111, 66, 193, 0.3);
+    }
+    
+    #resetPunishmentsBtn:hover {
+      background: #c82333;
+      transform: translateY(-3px);
+    }
+    
+    #resetRewardsBtn:hover {
+      background: #5a32a3;
+      transform: translateY(-3px);
+    }
+    
+    /* Modal Fight */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .dialog {
+      width: min(720px, 92vw);
+      background: linear-gradient(145deg, #1b2130, #0e121f);
+      border: 2px solid #3a3f52;
+      border-radius: 24px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transform: scale(0.9);
+      opacity: 0;
+      animation: modalIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    
+    @keyframes modalIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .dialog::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+      animation: rotate 60s linear infinite;
+      z-index: -1;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    .arena {
+      position: relative;
+      height: 280px;
+      background: radial-gradient(120% 80% at 50% 20%, rgba(255,255,255,0.08), rgba(0,0,0,0));
+      border: 2px dashed #3a3f52;
+      border-radius: 18px;
+      margin: 16px 0;
+      overflow: hidden;
+    }
+    
+    .arena::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 50h100M50 0v100" stroke="rgba(58,63,82,0.3)" stroke-width="1"/></svg>');
+      background-size: 40px 40px;
+      opacity: 0.5;
+    }
+    
+    .fighter {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 96px;
+      filter: drop-shadow(0 15px 30px rgba(0,0,0,0.7));
+      transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      z-index: 2;
+    }
+    
+    .fighter.l {
+      right: 60%;
+      animation: floatL 3s ease-in-out infinite;
+    }
+    
+    .fighter.r {
+      left: 60%;
+      animation: floatR 3s ease-in-out infinite 0.5s;
+    }
+    
+    @keyframes floatL {
+      0%, 100% { transform: translateY(-50%) translateX(0) rotate(-5deg); }
+      50% { transform: translateY(-60%) translateX(-10px) rotate(5deg); }
+    }
+    
+    @keyframes floatR {
+      0%, 100% { transform: translateY(-50%) translateX(0) rotate(5deg); }
+      50% { transform: translateY(-60%) translateX(10px) rotate(-5deg); }
+    }
+    
+    .fighter.center {
+      left: 50% !important;
+      right: auto !important;
+      transform: translate(-50%, -50%) scale(1.1);
+      animation: none !important;
+    }
+    
+    .fx {
+      position: absolute;
+      inset: auto 50% 50% auto;
+      transform: translate(50%, 50%);
+      font-size: 64px;
+      opacity: 0;
+      z-index: 3;
+      animation: boom 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.8s forwards;
+    }
+    
+    @keyframes boom {
+      0% { opacity: 0; transform: translate(50%, 50%) scale(0.5); filter: blur(0); }
+      50% { opacity: 1; transform: translate(50%, 50%) scale(1.8); filter: blur(2px); }
+      100% { opacity: 0; transform: translate(50%, 50%) scale(0.8); filter: blur(0); }
+    }
+    
+    .fight-text {
+      position: absolute;
+      left: 50%;
+      top: 14%;
+      transform: translateX(-50%);
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #ffe066;
+      text-shadow: 0 8px 32px rgba(255, 224, 102, 0.4);
+      opacity: 0;
+      animation: fightIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards;
+    }
+    
+    @keyframes fightIn {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.7); }
+      60% { opacity: 1; transform: translate(-50%, 0) scale(1.3); }
+      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    
+    .result-line {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(14, 19, 32, 0.7);
+      border: 2px solid #3a3f52;
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .r-win {
+      color: #8ff0a4;
+      text-shadow: 0 0 10px rgba(143, 240, 164, 0.5);
+    }
+    
+    .r-lose {
+      color: #ff9aa2;
+      text-shadow: 0 0 10px rgba(255, 154, 162, 0.5);
+    }
+    
+    .r-draw {
+      color: #ffe066;
+      text-shadow: 0 0 10px rgba(255, 224, 102, 0.5);
+    }
+
+    /* مودالات العقوبات والجوائز */
+    .reward-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(8px);
+    }
+    
+    .reward-modal-content {
+      background: linear-gradient(145deg, #1b2130, #0e121f);
+      border: 2px solid #3a3f52;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 350px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.3rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    #punishmentModalContent {
+      color: var(--acc);
+      border-color: var(--acc);
+    }
+    
+    #rewardModalContent {
+      color: var(--acc2);
+      border-color: var(--acc2);
+    }
+    
+    .reward-modal-content button {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 18px;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s;
+      color: white;
+    }
+    
+    #punishmentModalContent button {
+      background: var(--acc);
+      box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+    }
+    
+    #rewardModalContent button {
+      background: var(--acc2);
+      box-shadow: 0 8px 24px rgba(58, 134, 255, 0.3);
+    }
+    
+    /* Particle effects */
+    .particles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.6);
+      opacity: 0;
+      animation: particleFly 2s linear forwards;
+    }
+    
+    @keyframes particleFly {
+      0% { transform: translate(0, 0); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .cards {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      
+      .fighter {
+        font-size: 64px;
+      }
+      
+      .fight-text {
+        font-size: 36px;
+      }
+      
+      .mystery-text {
+        font-size: 24px;
+      }
+      
+      .logo-container {
+        width: 50px;
+        height: 50px;
+      }
+      
+      .logo-placeholder {
+        width: 35px;
+        height: 35px;
+        font-size: 18px;
+      }
+      
+      .logo-area {
+        position: relative;
+        left: auto;
+        top: auto;
+        margin-bottom: 16px;
+      }
+
+      .boxes-container {
+        flex-direction: column;
+        gap: 30px;
+      }
+      
+      .punishment, .reward {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- لوجو أعلى يسار -->
+  <img src="https://i.postimg.cc/KvBY3GCB/ARB3.png" class="logo" alt="Logo">
+
+  <!-- Logo Area - Fixed Position -->
+  <div class="logo-area">
+    <div class="logo-container">
+      <div class="logo-placeholder">🎮</div>
+    </div>
+    <div class="mystery-text">Mystery</div>
+  </div>
+
+  <div class="container">
+    <header>
+      <h1>🎮 معركة العناصر</h1>
+      <div class="row">
+        <button class="btn ghost" id="btn-back" onclick="goTo('menu')">القائمة الرئيسية</button>
+        <button class="btn sec" id="btn-restart" onclick="restartAll()">إعادة اللعب</button>
+      </div>
+    </header>
+
+    <!-- Screen: Menu -->
+    <section id="screen-menu" class="stack">
+      <div class="surface center">
+        <h2>اختر وضع اللعب</h2>
+        <p style="color:var(--muted)">اختر بين وضعين للعب - يمكنك التبديل بينهما في أي وقت</p>
+        <div class="row">
+          <div class="option surface" style="flex:1">
+            <h3>الفقره الأولى</h3>
+            <p style="color:var(--muted);margin:6px 0 12px">كل لاعب يختار 3 عناصر من 6 (يسمح بتكرار العناصر) ثم يتم اختيار عنصر عشوائي من اختيارات كل لاعب للمواجهة</p>
+            <button class="btn" onclick="pickMode(1)">ابدأ الفقره الاولى</button>
+          </div>
+          <div class="option surface" style="flex:1">
+            <h3>الفقره الثانيه</h3>
+            <p style="color:var(--muted);margin:6px 0 12px">لوحة مشتركة من 6 عناصر، يتناوب اللاعبون على الاختيار (لا يمكن إعادة استخدام العنصر المختار)</p>
+            <button class="btn blue" onclick="pickMode(2)">ابدأ الفقره الثانيه</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen: Names -->
+    <section id="screen-names" class="hidden">
+      <div class="surface">
+        <h2 class="center">أدخل أسماء اللاعبين</h2>
+        <div class="form-grid">
+          <div>
+            <label>اللاعب الأول</label>
+            <input id="name1" type="text" placeholder="مثال: أحمد" />
+          </div>
+          <div>
+            <label>اللاعب الثاني</label>
+            <input id="name2" type="text" placeholder="مثال: محمد" />
+          </div>
+        </div>
+        <div class="center" style="margin-top:20px">
+          <button class="btn" onclick="startGame()">ابدأ اللعب</button>
+          <button class="btn sec" onclick="goTo('menu')">رجوع</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen: Game -->
+    <section id="screen-game" class="hidden">
+      <div class="surface stack">
+        <div class="status">
+          <div>
+            <strong id="title-mode">—</strong>
+            <div style="color:var(--muted);font-size:14px;margin-top:4px" id="subtitle"></div>
+          </div>
+          <div class="row">
+            <span class="badge red" id="b1">لاعب 1</span>
+            <span class="badge blue" id="b2">لاعب 2</span>
+          </div>
+        </div>
+
+        <!-- زر إعادة اللعب الجديد -->
+        <div class="center">
+          <button class="btn restart" onclick="resetGame()">إعادة اللعب</button>
+        </div>
+
+        <!-- Mode 1 Boards -->
+        <div id="mode1" class="board hidden">
+          <div>
+            <h3>اختيارات <span id="p1-name-m1">لاعب 1</span> (3)</h3>
+            <div class="cards" id="cards-p1"></div>
+          </div>
+          <div>
+            <h3>اختيارات <span id="p2-name-m1">لاعب 2</span> (3)</h3>
+            <div class="cards" id="cards-p2"></div>
+          </div>
+          <div class="center"><button class="btn sec hidden" id="btn-fight" onclick="startFight()">ابدأ المعركة</button></div>
+        </div>
+
+        <!-- Mode 2 Shared Board -->
+        <div id="mode2" class="hidden">
+          <h3 class="center">لوحة العناصر المشتركة</h3>
+          <div class="cards" id="cards-shared"></div>
+          <div class="status" style="margin-top:16px">
+            <div>الدور الحالي: <strong id="turn-label">—</strong></div>
+            <div>النتيجة — <span id="score1">0</span> : <span id="score2">0</span></div>
+          </div>
+        </div>
+
+        <!-- حاوية صناديق العقوبات والجوائز -->
+        <div class="boxes-container">
+          <!-- صندوق العقوبات -->
+          <div class="box">
+            <div class="controls">
+              <button id="togglePunishmentsBtn" class="control-btn" onclick="togglePunishments()">عرض العقوبات</button>
+            </div>
+            <div id="punishmentCounter" class="counter"></div>
+            <button id="resetPunishmentsBtn" class="reset-btn" onclick="resetAllPunishments()">🔄 إعادة تعيين العقوبات</button>
+            <div id="punishmentBox"></div>
+          </div>
+          
+          <!-- صندوق الجوائز -->
+          <div class="box">
+            <div class="controls">
+              <button id="toggleRewardsBtn" class="control-btn" onclick="toggleRewards()">عرض الجوائز</button>
+            </div>
+            <div id="rewardCounter" class="counter"></div>
+            <button id="resetRewardsBtn" class="reset-btn" onclick="resetAllRewards()">🔄 إعادة تعيين الجوائز</button>
+            <div id="rewardBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal Fight -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="dialog">
+      <h3 class="center">⚔️ نتيجة المعركة</h3>
+      <div class="arena" id="arena">
+        <div class="particles" id="particles"></div>
+        <div class="fight-text">FIGHT!</div>
+        <div class="fighter l" id="f1">🔥</div>
+        <div class="fighter r" id="f2">💧</div>
+        <div class="fx" id="fx">✨</div>
+      </div>
+      <div class="result-line center" id="fight-result">—</div>
+      <div class="center" style="margin-top:20px">
+        <button class="btn" onclick="closeModal()">استمر</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال العقوبة المختارة -->
+  <div id="punishmentModal" class="reward-modal" style="display: none;">
+    <div id="punishmentModalContent" class="reward-modal-content">
+      <p id="selectedPunishmentText"></p>
+      <button onclick="closePunishmentModal()">حسناً</button>
+    </div>
+  </div>
+
+  <!-- مودال الجائزة المختارة -->
+  <div id="rewardModal" class="reward-modal" style="display: none;">
+    <div id="rewardModalContent" class="reward-modal-content">
+      <p id="selectedRewardText"></p>
+      <button onclick="closeRewardModal()">حسناً</button>
+    </div>
+  </div>
+
+  <script>
+    // العناصر بدون إظهار القواعد للمستخدمين
+    const ELEMENTS = [
+      {icon:"🔥", name:"النار", beats:["🗡️","⚡","☂️"]},
+      {icon:"💧", name:"الماء", beats:["🛡️","⚡","🔥"]},
+      {icon:"⚡", name:"الكهرباء", beats:["🛡️","💧","🗡️"]},
+      {icon:"🗡️", name:"السيف", beats:["💧","☂️","🔥"]},
+      {icon:"☂️", name:"المظلة", beats:["⚡","💧"]},
+      {icon:"🛡️", name:"الدرع", beats:["🗡️","🔥"]},
+    ];
+
+    // العقوبات ونصوصها (20 عقوبة)
+    const punishmentsText = [
+  "تقول 5 مرات: شرشف شرشبيل شرب شربة شعير",
+  "غير اسمك: جذاب لحد العذاب",
+  "قول لآخر شخص فالشات العام: طيبة قلبي مشكلتي",
+  "عد من 20 لــ30 واقلب الشين سين",
+  "قول 5 مرات: خيط حرير في حيط خليل",
+  "غير اسمك: محارب الحلوين",
+  "سماح",
+  "افتار من اختيار المقدمين",
+  "الشات يختار لك اسم",
+  "قول 5 مرات: شرفش فراس نشف ومنشف فراشه منشفش",
+  "سماح",
+  "غير اسمك: محارب الحلوين",
+  "اعلن للفعالية بالجداوي",
+  "سماح",
+  "غير اسمك: أمير القلوب الضائعة",
+  "بالعافية مرتديلا غير اسم الخصم",
+  "منشن ليدرك فالشات العام وقوله: انا مره زعلان ابغا اطلع من الكلان",
+  "غني لشيرين وخشمك مقفل",
+  "غير اسمك: ملك الكياتة 👑",
+  "قول 5 مرات: طبق رطب مرق بسطح مطبخ رطب"
+];
+
+
+    // الجوائز ونصوصها (20 جائزة)
+   const rewardsText = [
+  "نيترو",
+  "3M bank",
+  "3 point rou",
+  "نيترو",
+  "skip rou",
+  "2 point rou",
+  "نيترو",
+  "3M bank",
+  "3 point rou",
+  "نيترو",
+  "skip rou",
+  "3 point rou",
+  "نيترو",
+  "3M bank",
+  "نيترو",
+  "3 point rou",
+  "3M bank",
+  "2 point rou",
+  "نيترو",
+  "نيترو"
+];
+    // لتخزين العقوبات والجوائز المختارة
+    let chosenPunishments = [];
+    let chosenRewards = [];
+
+    // Global state
+    let MODE = 1;
+    let p1Name = 'لاعب 1', p2Name = 'لاعب 2';
+
+    // Mode 1 selections
+    let selP1 = [];
+    let selP2 = [];
+
+    // Mode 2 state - نظام الأدوار الجديد المصحح
+    let turnSequence = [1, 2, 2, 1, 1, 2]; // النمط: أحمد، محمد، محمد، أحمد، أحمد، محمد
+    let currentTurnIndex = 0;
+    let score1 = 0, score2 = 0;
+    let pendingPicks = []; // لحفظ الاختيارات المؤقتة
+    let usedShared = new Set();
+    let punishmentBoxVisible = false;
+    let rewardBoxVisible = false;
+
+    function goTo(screen){
+      document.getElementById('screen-menu').classList.toggle('hidden', screen!=='menu');
+      document.getElementById('screen-names').classList.toggle('hidden', screen!=='names');
+      document.getElementById('screen-game').classList.toggle('hidden', screen!=='game');
+      document.getElementById('btn-back').classList.toggle('hidden', screen==='menu');
+      document.getElementById('btn-restart').classList.toggle('hidden', screen==='menu');
+    }
+
+    function pickMode(m){ 
+      MODE = m; 
+      goTo('names'); 
+    }
+
+    function startGame(){
+      p1Name = (document.getElementById('name1').value || 'لاعب 1').trim();
+      p2Name = (document.getElementById('name2').value || 'لاعب 2').trim();
+      goTo('game');
+      
+      // Update UI
+      document.getElementById('b1').textContent = p1Name;
+      document.getElementById('b2').textContent = p2Name;
+      document.getElementById('title-mode').textContent = MODE===1? 'الفقره الأولى' : 'الفقره الثانيه';
+      document.getElementById('subtitle').textContent = MODE===1? 
+        'كل لاعب يختار ٣ عناصر - مسموح باختيار نفس العناصر' : 
+        'تناوب على لوحة مشتركة - العنصر لا يعاد استخدامه';
+      
+      document.getElementById('mode1').classList.toggle('hidden', MODE!==1);
+      document.getElementById('mode2').classList.toggle('hidden', MODE!==2);
+
+      // بناء صناديق العقوبات والجوائز
+      buildPunishmentGrid();
+      buildRewardGrid();
+      updatePunishmentCounter();
+      updateRewardCounter();
+
+      if(MODE===1){
+        selP1 = []; selP2 = [];
+        document.getElementById('p1-name-m1').textContent = p1Name;
+        document.getElementById('p2-name-m1').textContent = p2Name;
+        renderMode1Row('cards-p1', 1);
+        renderMode1Row('cards-p2', 2);
+        document.getElementById('btn-fight').classList.add('hidden');
+      } else {
+        startMode2();
+      }
+    }
+
+    // دالة إعادة اللعب الجديدة
+    function resetGame() {
+      if(MODE === 1) {
+        selP1 = [];
+        selP2 = [];
+        renderMode1Row('cards-p1', 1);
+        renderMode1Row('cards-p2', 2);
+        document.getElementById('btn-fight').classList.add('hidden');
+      } else {
+        startMode2();
+      }
+    }
+
+    function restartAll(){
+      document.getElementById('name1').value = '';
+      document.getElementById('name2').value = '';
+      goTo('names');
+    }
+
+    // ===== Mode 1 =====
+    function renderMode1Row(containerId, player){
+      const host = document.getElementById(containerId);
+      host.innerHTML = '';
+      ELEMENTS.forEach((el, idx)=>{
+        const card = createCard(el);
+        card.addEventListener('click', ()=>{
+          handleMode1Pick(player, el, card);
+        }, {once:false});
+        host.appendChild(card);
+      });
+    }
+
+    function createCard(el){
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-inner">
+          <div class="face front">${el.icon}</div>
+          <div class="face back">
+            ${el.icon}
+            <div class="tag">${el.name}</div>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function handleMode1Pick(player, el, card){
+      const list = player===1? selP1 : selP2;
+      if(list.length>=3){
+        // Jiggle animation
+        card.style.transform = 'translateY(-8px) rotate(5deg)';
+        setTimeout(() => {
+          card.style.transform = 'translateY(-8px) rotate(-5deg)';
+          setTimeout(() => {
+            card.style.transform = '';
+          }, 100);
+        }, 100);
+        return;
+      }
+      
+      list.push(el);
+      card.classList.add('flipped');
+      card.classList.add(player===1? 'p1-mark' : 'p2-mark');
+      
+      // Create particles
+      createParticles(card, player===1? '#f72585' : '#4cc9f0');
+      
+      if(selP1.length===3 && selP2.length===3){
+        document.getElementById('btn-fight').classList.remove('hidden');
+        setTimeout(startFight, 800);
+      }
+    }
+
+    function createParticles(element, color) {
+      const rect = element.getBoundingClientRect();
+      const particlesContainer = document.createElement('div');
+      particlesContainer.className = 'particles';
+      
+      for (let i = 0; i < 15; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.background = color;
+        particle.style.setProperty('--tx', `${Math.random() * 100 - 50}px`);
+        particle.style.setProperty('--ty', `${Math.random() * -100 - 50}px`);
+        particle.style.left = `${rect.width / 2}px`;
+        particle.style.top = `${rect.height / 2}px`;
+        particlesContainer.appendChild(particle);
+      }
+      
+      element.appendChild(particlesContainer);
+      setTimeout(() => {
+        particlesContainer.remove();
+      }, 2000);
+    }
+
+    function startFight(){
+      const a = selP1[Math.floor(Math.random()*selP1.length)];
+      const b = selP2[Math.floor(Math.random()*selP2.length)];
+      showFight(a, b, p1Name, p2Name);
+    }
+
+    // ===== Mode 2 - نظام الأدوار الجديد المصحح =====
+    function startMode2(){
+      currentTurnIndex = 0; 
+      score1 = 0; 
+      score2 = 0; 
+      pendingPicks = [];
+      usedShared.clear();
+      updateScoreUI();
+      renderSharedBoard();
+      updateTurnLabel();
+    }
+
+    function renderSharedBoard(){
+      const host = document.getElementById('cards-shared');
+      host.innerHTML = '';
+      ELEMENTS.forEach(el=>{
+        const c = createCard(el);
+        c.addEventListener('click', ()=>{
+          if(usedShared.has(el.icon)) return;
+          
+          c.classList.add('flipped');
+          usedShared.add(el.icon);
+          
+          const currentPlayer = turnSequence[currentTurnIndex];
+          createParticles(c, currentPlayer === 1 ? '#f72585' : '#4cc9f0');
+          
+          // إضافة الاختيار للقائمة المؤقتة
+          pendingPicks.push({
+            element: el,
+            player: currentPlayer,
+            card: c
+          });
+          
+          if(currentPlayer === 1){
+            c.classList.add('p1-mark');
+          } else {
+            c.classList.add('p2-mark');
+          }
+          
+          // التحقق من وجود زوج للمعركة
+          checkForBattle();
+          
+          // الانتقال للدور التالي في التسلسل
+          currentTurnIndex = (currentTurnIndex + 1) % turnSequence.length;
+          updateTurnLabel();
+          
+          // التحقق من انتهاء اللعبة
+          if(usedShared.size === ELEMENTS.length){
+            setTimeout(() => {
+              const overall = score1===score2? 
+                {msg:`تعادل ${score1} : ${score2}`, cls:'r-draw'} :
+                (score1>score2? 
+                  {msg:`${p1Name} يفوز بالمجموع ${score1} : ${score2}`, cls:'r-win'} :
+                  {msg:`${p2Name} يفوز بالمجموع ${score2} : ${score1}`, cls:'r-win'});
+              showModalText('نتيجة المباراة النهائية', overall.msg, overall.cls);
+            }, 1000);
+          }
+        });
+        host.appendChild(c);
+      });
+    }
+
+    function checkForBattle(){
+      // البحث عن أول اختيار من اللاعب الأول بدون معركة
+      let p1Pick = null;
+      let p2Pick = null;
+      
+      for(let i = 0; i < pendingPicks.length; i++){
+        if(pendingPicks[i].player === 1 && !pendingPicks[i].battled){
+          p1Pick = pendingPicks[i];
+          break;
+        }
+      }
+      
+      // البحث عن أول اختيار من اللاعب الثاني بدون معركة
+      for(let i = 0; i < pendingPicks.length; i++){
+        if(pendingPicks[i].player === 2 && !pendingPicks[i].battled){
+          p2Pick = pendingPicks[i];
+          break;
+        }
+      }
+      
+      // إذا وجد زوج، ابدأ المعركة
+      if(p1Pick && p2Pick){
+        p1Pick.battled = true;
+        p2Pick.battled = true;
+        
+        setTimeout(() => {
+          resolveRound(p1Pick.element, p2Pick.element);
+        }, 500);
+      }
+    }
+
+    function resolveRound(a,b){
+      const res = compare(a,b);
+      if(res>0){ 
+        score1++; 
+        showFight(a,b,p1Name,p2Name); 
+      }
+      else if(res<0){ 
+        score2++; 
+        showFight(a,b,p1Name,p2Name); 
+      }
+      else{ 
+        showFight(a,b,p1Name,p2Name,true);
+      }
+      updateScoreUI();
+    }
+
+    function compare(e1,e2){
+      if(e1.icon===e2.icon) return 0;
+      const a = e1.beats.includes(e2.icon);
+      const b = e2.beats.includes(e1.icon);
+      if(a && !b) return 1;
+      if(b && !a) return -1;
+      return 0;
+    }
+
+    function updateScoreUI(){
+      document.getElementById('score1').textContent = score1;
+      document.getElementById('score2').textContent = score2;
+    }
+
+    function updateTurnLabel(){
+      const lbl = document.getElementById('turn-label');
+      const currentPlayer = turnSequence[currentTurnIndex];
+      lbl.textContent = (currentPlayer === 1 ? p1Name : p2Name);
+    }
+
+    // ===== Fight Modal & Animation =====
+    function showFight(a,b,nameA,nameB,isDraw=false){
+      const modal = document.getElementById('modal');
+      const f1 = document.getElementById('f1');
+      const f2 = document.getElementById('f2');
+      const fx = document.getElementById('fx');
+      const out = document.getElementById('fight-result');
+      const particles = document.getElementById('particles');
+
+      // Reset
+      particles.innerHTML = '';
+      f1.textContent = a.icon; 
+      f2.textContent = b.icon;
+      f1.classList.remove('center'); 
+      f2.classList.remove('center');
+      fx.style.opacity = 0;
+      fx.textContent = getRandomEffectIcon();
+
+      // Set colors based on elements
+      f1.style.color = getElementColor(a.icon);
+      f2.style.color = getElementColor(b.icon);
+
+      modal.classList.remove('hidden');
+
+      // Slide to center
+      setTimeout(()=>{ 
+        f1.classList.add('center'); 
+        f2.classList.add('center'); 
+      }, 120);
+
+      // Compute result after animation
+      setTimeout(()=>{
+        const c = compare(a,b);
+        let txt = '';
+        
+        if(c>0){
+          out.innerHTML = `<span class="r-win">${nameA}</span> يفوز! ${a.icon} يهزم ${b.icon}`;
+          createWinnerParticles(f1, '#4cc9f0');
+        }
+        else if(c<0){
+          out.innerHTML = `<span class="r-win">${nameB}</span> يفوز! ${b.icon} يهزم ${a.icon}`;
+          createWinnerParticles(f2, '#4cc9f0');
+        }
+        else {
+          out.innerHTML = `<span class="r-draw">تعادل!</span> ${a.icon} = ${b.icon}`;
+          createWinnerParticles(f1, '#f9c74f');
+          createWinnerParticles(f2, '#f9c74f');
+        }
+        
+        fx.style.opacity = 1;
+      }, 1100);
+    }
+
+    function getElementColor(icon) {
+      const colors = {
+        '🔥': '#ff6b35',
+        '💧': '#3a86ff',
+        '⚡': '#ffd166',
+        '🗡️': '#a5a5a5',
+        '☂️': '#8338ec',
+        '🛡️': '#06d6a0'
+      };
+      return colors[icon] || '#ffffff';
+    }
+
+    function getRandomEffectIcon() {
+      const effects = ['✨', '🌟', '💥', '⚡', '🔥', '💫'];
+      return effects[Math.floor(Math.random() * effects.length)];
+    }
+
+    function createWinnerParticles(element, color) {
+      const rect = element.getBoundingClientRect();
+      const particlesContainer = document.getElementById('particles');
+      
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.background = color;
+        particle.style.width = `${Math.random() * 8 + 4}px`;
+        particle.style.height = particle.style.width;
+        particle.style.setProperty('--tx', `${Math.random() * 400 - 200}px`);
+        particle.style.setProperty('--ty', `${Math.random() * -200 - 100}px`);
+        particle.style.left = `${rect.left + rect.width/2 - document.getElementById('arena').getBoundingClientRect().left}px`;
+        particle.style.top = `${rect.top + rect.height/2 - document.getElementById('arena').getBoundingClientRect().top}px`;
+        particle.style.animationDuration = `${Math.random() * 2 + 1}s`;
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    function closeModal(){
+      document.getElementById('modal').classList.add('hidden');
+      document.getElementById('f1').classList.remove('center');
+      document.getElementById('f2').classList.remove('center');
+    }
+
+    function showModalText(title, message, cls=''){
+      const modal = document.getElementById('modal');
+      document.querySelector('#modal .dialog h3').textContent = title;
+      document.getElementById('f1').textContent = '🎮';
+      document.getElementById('f2').textContent = '🏆';
+      document.getElementById('f1').classList.add('center');
+      document.getElementById('f2').classList.add('center');
+      const out = document.getElementById('fight-result');
+      out.className = `result-line center ${cls}`;
+      out.textContent = message;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    // ===== نظام العقوبات والجوائز =====
+
+    // بناء شبكة العقوبات
+    function buildPunishmentGrid() {
+      const box = document.getElementById('punishmentBox');
+      box.innerHTML = '';
+      punishmentsText.forEach((text, i) => {
+        const p = document.createElement('div');
+        p.classList.add('punishment');
+        p.textContent = i + 1;
+        p.title = text;
+        
+        if (chosenPunishments.includes(i)) {
+          p.classList.add('selected');
+        }
+        
+        p.onclick = () => {
+          if (!chosenPunishments.includes(i)) {
+            chosenPunishments.push(i);
+            p.classList.add('selected');
+            updatePunishmentCounter();
+            showPunishmentModal(text);
+          }
+        };
+        box.appendChild(p);
+      });
+    }
+
+    // بناء شبكة الجوائز
+    function buildRewardGrid() {
+      const box = document.getElementById('rewardBox');
+      box.innerHTML = '';
+      rewardsText.forEach((text, i) => {
+        const r = document.createElement('div');
+        r.classList.add('reward');
+        r.textContent = i + 1;
+        r.title = text;
+        
+        if (chosenRewards.includes(i)) {
+          r.classList.add('selected');
+        }
+        
+        r.onclick = () => {
+          if (!chosenRewards.includes(i)) {
+            chosenRewards.push(i);
+            r.classList.add('selected');
+            updateRewardCounter();
+            showRewardModal(text);
+          }
+        };
+        box.appendChild(r);
+      });
+    }
+
+    // تحديث عداد العقوبات
+    function updatePunishmentCounter() {
+      const counter = document.getElementById('punishmentCounter');
+      const remaining = 20 - chosenPunishments.length;
+      counter.textContent = `العقوبات المتبقية: ${remaining}/20`;
+      
+      if (remaining === 0) {
+        counter.textContent = "🎉 تم اختيار جميع العقوبات! 🎉";
+        counter.style.color = "#ff6666";
+      }
+    }
+
+    // تحديث عداد الجوائز
+    function updateRewardCounter() {
+      const counter = document.getElementById('rewardCounter');
+      const remaining = 20 - chosenRewards.length;
+      counter.textContent = `الجوائز المتبقية: ${remaining}/20`;
+      
+      if (remaining === 0) {
+        counter.textContent = "🎉 تم اختيار جميع الجوائز! 🎉";
+        counter.style.color = "#ff66ff";
+      }
+    }
+
+    // عرض مودال العقوبة المختارة
+    function showPunishmentModal(punishmentText) {
+      document.getElementById('selectedPunishmentText').textContent = punishmentText;
+      document.getElementById('punishmentModal').style.display = 'flex';
+    }
+
+    // عرض مودال الجائزة المختارة
+    function showRewardModal(rewardText) {
+      document.getElementById('selectedRewardText').textContent = rewardText;
+      document.getElementById('rewardModal').style.display = 'flex';
+    }
+
+    // إغلاق مودال العقوبة
+    function closePunishmentModal() {
+      document.getElementById('punishmentModal').style.display = 'none';
+    }
+
+    // إغلاق مودال الجائزة
+    function closeRewardModal() {
+      document.getElementById('rewardModal').style.display = 'none';
+    }
+
+    // زر عرض / إخفاء العقوبات
+    function togglePunishments() {
+      punishmentBoxVisible = !punishmentBoxVisible;
+      const box = document.getElementById('punishmentBox');
+      const btn = document.getElementById('togglePunishmentsBtn');
+      
+      if (punishmentBoxVisible) {
+        box.style.display = 'flex';
+        btn.textContent = 'إخفاء العقوبات';
+      } else {
+        box.style.display = 'none';
+        btn.textContent = 'عرض العقوبات';
+      }
+    }
+
+    // زر عرض / إخفاء الجوائز
+    function toggleRewards() {
+      rewardBoxVisible = !rewardBoxVisible;
+      const box = document.getElementById('rewardBox');
+      const btn = document.getElementById('toggleRewardsBtn');
+      
+      if (rewardBoxVisible) {
+        box.style.display = 'flex';
+        btn.textContent = 'إخفاء الجوائز';
+      } else {
+        box.style.display = 'none';
+        btn.textContent = 'عرض الجوائز';
+      }
+    }
+
+    // إعادة تعيين جميع العقوبات
+    function resetAllPunishments() {
+      if (confirm("هل تريد إعادة تعيين جميع العقوبات والبدء من جديد؟")) {
+        chosenPunishments = [];
+        buildPunishmentGrid();
+        updatePunishmentCounter();
+      }
+    }
+
+    // إعادة تعيين جميع الجوائز
+    function resetAllRewards() {
+      if (confirm("هل تريد إعادة تعيين جميع الجوائز والبدء من جديد؟")) {
+        chosenRewards = [];
+        buildRewardGrid();
+        updateRewardCounter();
+      }
+    }
+
+    // Init
+    goTo('menu');
+  </script>
+
+</body>
+</html>
